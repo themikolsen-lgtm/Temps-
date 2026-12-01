@@ -4,84 +4,84 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mon planning</title>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: simple, clair, rien de superflu
-   IDEA: un agenda de poche, une carte par jour
-   PICTURE: la liste des jours elle-même
-   COLOUR and TYPE: blanc, encre sombre, un seul accent bleu; Inter
-   LAYOUT: une colonne étroite, centrée */
-:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0f1418);--card:light-dark(#fff,#182027);--ink:light-dark(#14181c,#eef1f3);--mute:light-dark(#7a848c,#8f9aa3);--acc:light-dark(#2563eb,#6ea0ff);--soft:light-dark(#eef3ff,#1c2a44);--line:light-dark(#e6e9ec,#26313a)}
+/* VOICE: doux, rassurant, vivant
+   IDEA: un carnet de journée qui respire, la journée en cours qui se remplit sous vos yeux
+   PICTURE: la carte du jour avec sa jauge animée
+   COLOUR and TYPE: fond pêche → lavande, cartes blanches, accent dégradé lavande → corail; Nunito arrondi
+   LAYOUT: une colonne, tout sur un écran */
+:root{color-scheme:light dark;
+--bg1:light-dark(#fff3ea,#17142a);--bg2:light-dark(#efeaff,#1e1838);
+--card:light-dark(#ffffff,#262040);--ink:light-dark(#2b2540,#f3f0ff);--mute:light-dark(#8a83a3,#a49cc4);
+--a1:#7c6cf6;--a2:#ff8a80;--soft:light-dark(#f1eeff,#332a58);--chip:light-dark(#5b4ce0,#c6bdff);
+--shadow:light-dark(0 6px 18px rgba(92,72,160,.10),0 6px 18px rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
-.app{max-width:520px;margin:0 auto;padding:10px 12px;height:100dvh;display:flex;flex-direction:column;gap:6px}
-h1{font-size:20px;font-weight:700;margin:0}
-.now{background:var(--acc);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:20px}
-.now small{display:block;opacity:.85;font-size:14px}.now b{font-size:18px}
-.now .in{display:flex;align-items:center;gap:16px}
-.ring{flex:none;width:84px;height:84px;position:relative}
-.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
-.ring circle{fill:none;stroke-width:9}
-.ring .bg{stroke:rgba(255,255,255,.25)}.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
-.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
-.wbar{margin-top:14px;font-size:14px}
-.wbar div{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:6px;overflow:hidden}
-.wbar i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .8s ease}
-.dg{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
-.dt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
-.pc{font-weight:700;font-size:16px;color:var(--acc);font-variant-numeric:tabular-nums}
-.dbar{height:10px;background:var(--soft);border-radius:5px;margin-top:6px;overflow:hidden}
-.dbar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .8s ease}
-@media(prefers-reduced-motion:reduce){.dbar i{transition:none}}
-.dg .ring{width:46px;height:46px}.dg .ring .bg{stroke:var(--soft)}.dg .ring .fg{stroke:var(--acc)}.dg .ring span{font-size:12px;color:var(--ink)}
-.dg b{display:block;font-size:14px}.dg small{color:var(--mute);font-size:12px}
-@media(prefers-reduced-motion:reduce){.ring .fg,.wbar i{transition:none}}
-.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
-.nav div{text-align:center;flex:1}.nav strong{display:block;font-size:15px}.nav span{font-size:13px;color:var(--mute)}
-button{font:500 15px Inter,sans-serif;border:0;background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
-button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.nav button{font-size:20px;border:1px solid var(--line);min-height:40px;min-width:40px}
-.total{text-align:center;color:var(--mute);font-size:13px;margin:0}.total b{color:var(--ink)}
-#days{flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
-.day{background:var(--card);border-radius:10px;padding:6px 10px;border:2px solid transparent;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
-.day.today{border-color:var(--acc)}
-.day.off{flex:0 0 auto;padding:2px 10px}
-.day.off .top{min-height:26px;grid-template-columns:auto minmax(0,1fr) auto}.day.off .name{white-space:nowrap}.day.off .name{font-size:14px}.day.off .name span{display:inline;margin-left:5px}
-.day.off .free{font-size:13px}
-.top{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;cursor:pointer;min-height:34px}
-.name{font-weight:600;line-height:1.15}.name span{display:block;color:var(--mute);font-weight:400;font-size:12px}
-.h{font-size:13px;color:var(--mute);white-space:nowrap}
+html,body{height:100%}
+body{margin:0;color:var(--ink);font:15px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed}
+.app{max-width:520px;margin:0 auto;padding:12px 12px 8px;height:100dvh;display:flex;flex-direction:column;gap:8px}
+.hello{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
+.hello h1{font-size:22px;font-weight:800;margin:0;line-height:1.1}
+.hello p{margin:2px 0 0;color:var(--mute);font-size:13px;font-weight:600}
+.clock{font-size:24px;font-weight:800;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.nav{display:flex;align-items:center;gap:8px;background:var(--card);border-radius:18px;padding:5px;box-shadow:var(--shadow)}
+.nav div{flex:1;text-align:center}.nav strong{display:block;font-size:15px;font-weight:800}.nav span{font-size:12px;color:var(--mute);font-weight:600}
+button{font:700 14px Nunito,sans-serif;border:0;background:var(--card);color:var(--ink);border-radius:14px;min-height:40px;min-width:40px;padding:0 12px;cursor:pointer;transition:transform .15s}
+button:active{transform:scale(.95)}
+button:focus-visible,input:focus-visible,.top:focus-visible{outline:3px solid var(--a1);outline-offset:2px}
+.nav button{background:var(--soft);color:var(--chip);font-size:20px}
+.total{display:flex;justify-content:center;gap:6px;font-size:12px;font-weight:700;color:var(--mute)}
+.total span{background:var(--card);border-radius:99px;padding:3px 10px;box-shadow:var(--shadow)}.total b{color:var(--ink)}
+#days{flex:1;display:flex;flex-direction:column;gap:6px;overflow-y:auto;padding:2px}
+.day{background:var(--card);border-radius:18px;padding:6px 12px;box-shadow:var(--shadow);flex:1 0 auto;display:flex;flex-direction:column;justify-content:center;animation:in .4s ease both}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.day.today{background:linear-gradient(var(--card),var(--card)) padding-box,linear-gradient(120deg,var(--a1),var(--a2)) border-box;border:2px solid transparent;flex-grow:1.6}
+.day.off{flex:0 0 auto;padding:2px 12px}
+.top{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;cursor:pointer;min-height:34px;border-radius:12px}
+.day.off .top{min-height:28px;grid-template-columns:auto minmax(0,1fr) auto}
+.name{font-weight:800;line-height:1.15}.name span{display:block;color:var(--mute);font-weight:600;font-size:12px}
+.day.off .name{white-space:nowrap;font-size:14px}.day.off .name span{display:inline;margin-left:5px}
+.h{font-size:13px;color:var(--mute);white-space:nowrap;font-weight:700}
 .slots{display:flex;flex-wrap:wrap;gap:4px}
-.slot{background:var(--soft);color:var(--acc);font-weight:600;font-size:14px;border-radius:6px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
-.free{color:var(--mute);font-size:14px}
-.ed{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px}
+.slot{background:var(--soft);color:var(--chip);font-weight:800;font-size:14px;border-radius:10px;padding:2px 8px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.free{color:var(--mute);font-size:13px;font-weight:600}
+.dg{margin-top:6px}
+.dt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.dt b{display:block;font-size:14px;font-weight:800}.dt small{color:var(--mute);font-size:12px;font-weight:600;font-variant-numeric:tabular-nums}
+.pc{font-weight:800;font-size:20px;font-variant-numeric:tabular-nums;background:linear-gradient(90deg,var(--a1),var(--a2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.dbar{position:relative;height:14px;background:var(--soft);border-radius:99px;margin-top:6px;overflow:visible}
+.dbar i{position:absolute;left:0;top:0;bottom:0;width:0;border-radius:99px;background:linear-gradient(90deg,var(--a1),var(--a2));transition:width 1s linear;overflow:hidden}
+.dbar i::after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(-45deg,rgba(255,255,255,.28) 0 8px,transparent 8px 16px);background-size:22.6px 100%;animation:mv 1.2s linear infinite}
+.dbar em{position:absolute;top:50%;width:20px;height:20px;margin:-10px 0 0 -10px;border-radius:50%;background:#fff;border:4px solid var(--a2);box-shadow:0 0 0 0 rgba(255,138,128,.6);transition:left 1s linear;animation:glow 1.8s ease-out infinite}
+.dbar.idle i::after,.dbar.idle em{animation:none}
+@keyframes mv{to{background-position:22.6px 0}}
+@keyframes glow{70%{box-shadow:0 0 0 10px rgba(255,138,128,0)}100%{box-shadow:0 0 0 0 rgba(255,138,128,0)}}
+@media(prefers-reduced-motion:reduce){.day,.dbar i::after,.dbar em{animation:none}.dbar i,.dbar em{transition:none}}
+.ed{margin-top:8px;padding-top:8px;border-top:1px solid var(--soft);display:grid;gap:6px}
 .row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-input[type=time]{font:16px Inter,sans-serif;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
-.ed button{background:var(--bg);border:1px solid var(--line)}
-.ed .ok{background:var(--acc);color:#fff;border-color:var(--acc)}
-.x{color:var(--mute)}
-label{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
-.err{color:#dc2626;font-size:14px}
+input[type=time]{font:700 16px Nunito,sans-serif;min-height:42px;padding:0 8px;border:0;border-radius:12px;background:var(--soft);color:var(--ink)}
+.ed button{background:var(--soft);color:var(--chip)}
+.ed .ok{background:linear-gradient(90deg,var(--a1),var(--a2));color:#fff}
+label{font-size:13px;color:var(--mute);display:flex;gap:8px;align-items:center;font-weight:600}
+.err{color:#e5484d;font-size:13px;font-weight:700}
 .foot{display:flex;gap:6px;justify-content:center}
-.foot button{border:1px solid var(--line);font-size:13px;min-height:36px;padding:0 10px}
-.sync{text-align:center;color:var(--mute);font-size:12px;margin:0}
-.hint{text-align:center;color:var(--mute);font-size:13px;margin:-8px 0 14px}
-.msg{text-align:center;color:var(--acc);font-size:12px;margin:0}
+.foot button{font-size:13px;min-height:36px;box-shadow:var(--shadow)}
+.sync{text-align:center;color:var(--mute);font-size:12px;margin:0;font-weight:600}.msg{color:var(--a1);font-weight:800}
 </style>
 </head>
 <body>
 <div class="app">
-  <h1>Mon planning</h1>
+  <div class="hello"><div><h1 id="greet">Bonjour</h1><p id="today"></p></div><div class="clock" id="clock"></div></div>
   <div class="nav">
     <button id="prev" aria-label="Semaine précédente">‹</button>
     <div><strong id="wk"></strong><span id="dates"></span></div>
     <button id="next" aria-label="Semaine suivante">›</button>
   </div>
-  <p class="total" id="total"></p>
+  <div class="total" id="total"></div>
   <div id="days"></div>
   <div class="foot">
-    <button id="today">Aujourd'hui</button>
+    <button id="todayBtn">Aujourd'hui</button>
     <button id="copy">Copier</button>
     <button id="reset">Réinitialiser</button>
   </div>
@@ -99,84 +99,78 @@ const ORIG={tpl:[
 const KEY='planning-v2';
 let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
 if(!data||!Array.isArray(data.tpl)||typeof data.over!=='object')data=JSON.parse(JSON.stringify(ORIG));
-// Sauvegarde : dans le navigateur tout de suite, et dans votre compte Claude (tous vos appareils) quand c'est possible
+const $=id=>document.getElementById(id);
+// Sauvegarde : navigateur tout de suite, et compte Claude quand c'est possible
 let ref=null,busy=false,again=false;
-const sync=t=>{const e=document.getElementById('sync');if(e)e.textContent=t};
+const sync=t=>{const e=$('sync');if(e)e.textContent=t};
 async function push(){
  if(!ref)return;if(busy){again=true;return}
  busy=true;sync('Sauvegarde…');
  try{await ref.set({json:JSON.stringify(data),at:Date.now()});sync('✓ Sauvegardé sur votre compte')}
- catch(e){sync('Sauvegardé sur cet appareil seulement')}
+ catch(e){sync('Sauvegardé sur cet appareil')}
  busy=false;if(again){again=false;push()}
 }
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}push()};
-const $=id=>document.getElementById(id);
 const pad=n=>String(n).padStart(2,'0');
 const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
 const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
 const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
 const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
 const hf=t=>{const[h,m]=t.split(':');return Number(h)+'h'+m};
-const dur=m=>Math.floor(m/60)+'h'+pad(m%60);
+const dur=m=>Math.floor(m/60)+'h'+pad(Math.floor(m%60));
+const cd=sec=>{sec=Math.max(0,Math.round(sec));return Math.floor(sec/3600)+':'+pad(Math.floor(sec%3600/60))+':'+pad(sec%60)};
 const dayMin=s=>s.reduce((a,[x,y])=>a+Math.max(0,mins(y)-mins(x)),0);
 const parity=k=>{const[y,m,d]=k.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-ANCHOR)/6048e5);return((n%2)+2)%2};
 const week=k=>data.over[k]||data.tpl[parity(k)];
 const clone=w=>w.map(s=>s.map(x=>x.slice()));
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const ring=(p,label)=>{const C=2*Math.PI*36;return `<div class="ring" role="img" aria-label="${label}"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}"/></svg><span>${p}%</span></div>`};
-function dayGauge(s){
- const n=new Date(),nm=n.getHours()*60+n.getMinutes(),tot=dayMin(s);if(!tot)return'';
- const done=s.reduce((a,[x,y])=>a+Math.min(Math.max(0,nm-mins(x)),mins(y)-mins(x)),0),p=Math.round(done/tot*100);
- const live=s.find(([x,y])=>nm>=mins(x)&&nm<mins(y)),next=s.find(([x])=>mins(x)>nm);
- let t;
- if(live)t=`<b>En service jusqu'à ${hf(live[1])}</b><small>encore ${dur(mins(live[1])-nm)} · ${dur(done)} faites sur ${dur(tot)}</small>`;
- else if(done===0)t=`<b>Début à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(tot)} prévues</small>`;
- else if(done>=tot)t=`<b>Journée terminée ✓</b><small>${dur(tot)} faites</small>`;
- else t=`<b>Pause · reprise à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(done)} faites sur ${dur(tot)}</small>`;
- return `<div class="dg"><div class="dt"><div>${t}</div><span class="pc">${p}%</span></div><div class="dbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Journée faite"><i style="width:${p}%"></i></div></div>`;
-}
 let cur=monday(new Date()),editing=null,draft=null,all=false;
+
+// État de la journée en cours, à la seconde près
+function gauge(s){
+ const n=new Date(),ns=n.getHours()*3600+n.getMinutes()*60+n.getSeconds(),tot=dayMin(s)*60;
+ if(!tot)return null;
+ const sec=t=>mins(t)*60;
+ const done=s.reduce((a,[x,y])=>a+Math.min(Math.max(0,ns-sec(x)),sec(y)-sec(x)),0),p=done/tot*100;
+ const live=s.find(([x,y])=>ns>=sec(x)&&ns<sec(y)),next=s.find(([x])=>sec(x)>ns);
+ let title,sub,idle=!live;
+ if(live){title=`En service jusqu'à ${hf(live[1])}`;sub=`encore ${cd(sec(live[1])-ns)} · ${dur(done/60)} sur ${dur(tot/60)}`}
+ else if(done===0){title=`Début à ${hf(next[0])}`;sub=`dans ${cd(sec(next[0])-ns)} · ${dur(tot/60)} prévues`}
+ else if(done>=tot){title='Journée terminée, bravo ✓';sub=`${dur(tot/60)} faites · reposez-vous bien`}
+ else{title=`Petite pause · reprise à ${hf(next[0])}`;sub=`dans ${cd(sec(next[0])-ns)} · ${dur(done/60)} sur ${dur(tot/60)}`}
+ return{p,title,sub,idle};
+}
+function tick(){
+ const n=new Date();
+ $('clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
+ const h=n.getHours();$('greet').textContent=h<5?'Bonne nuit':h<12?'Bonjour':h<18?'Bon après-midi':'Bonsoir';
+ $('today').textContent=J[(n.getDay()+6)%7]+' '+n.getDate()+' '+M[n.getMonth()];
+ const bar=$('gbar');if(!bar)return;
+ const g=gauge(week(iso(monday(n)))[(n.getDay()+6)%7]||[]);if(!g)return;
+ const p=Math.min(100,g.p);
+ $('gfill').style.width=p+'%';$('gdot').style.left=p+'%';
+ $('gpc').textContent=Math.floor(p)+'%';$('gt').textContent=g.title;$('gs').textContent=g.sub;
+ bar.classList.toggle('idle',g.idle);bar.setAttribute('aria-valuenow',Math.floor(p));
+}
 
 function render(){
  const k=iso(cur),w=week(k),end=addD(cur,6),td=iso(new Date());
  $('wk').textContent='Semaine '+(parity(k)?'B':'A')+(data.over[k]?' · modifiée':'');
  $('dates').textContent=`${cur.getDate()} ${M[cur.getMonth()]} – ${end.getDate()} ${M[end.getMonth()]}`;
- $('total').innerHTML=`Total : <b>${dur(w.reduce((a,s)=>a+dayMin(s),0))}</b> · ${w.filter(s=>s.length).length} jours travaillés`;
+ $('total').innerHTML=`<span>Total <b>${dur(w.reduce((a,s)=>a+dayMin(s),0))}</b></span><span><b>${w.filter(s=>s.length).length}</b> jours travaillés</span>`;
  $('days').innerHTML=w.map((s,i)=>{
-  const d=addD(cur,i),m=dayMin(s);
+  const d=addD(cur,i),m=dayMin(s),isT=iso(d)===td;
   const body=s.length?`<div class="slots">${s.map(([a,b])=>`<span class="slot">${hf(a)} – ${hf(b)}</span>`).join('')}</div>`:`<div class="free">Repos</div>`;
+  const ga=isT&&s.length?`<div class="dg"><div class="dt"><div><b id="gt"></b><small id="gs"></small></div><span class="pc" id="gpc">0%</span></div><div class="dbar" id="gbar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="Journée faite"><i id="gfill"></i><em id="gdot" style="left:0"></em></div></div>`:'';
   const ed=editing!==i?'':`<div class="ed">
-   ${draft.map(([a,b],j)=>`<div class="row"><input type="time" id="a${j}" value="${esc(a)}" aria-label="Début"> → <input type="time" id="b${j}" value="${esc(b)}" aria-label="Fin"><button class="x" data-del="${j}" aria-label="Supprimer">✕</button></div>`).join('')}
+   ${draft.map(([a,b],j)=>`<div class="row"><input type="time" id="a${j}" value="${esc(a)}" aria-label="Début"> → <input type="time" id="b${j}" value="${esc(b)}" aria-label="Fin"><button data-del="${j}" aria-label="Supprimer">✕</button></div>`).join('')}
    <div class="row"><button data-add>+ Créneau</button><button data-free>Repos</button></div>
    <label><input type="checkbox" id="all" ${all?'checked':''}> Toutes les semaines ${parity(k)?'B':'A'}</label>
    <div class="row"><button class="ok" data-ok>Enregistrer</button><button data-cancel>Annuler</button><span class="err" id="err"></span></div></div>`;
-  return `<div class="day${iso(d)===td?' today':''}${s.length||editing===i?'':' off'}"><div class="top" data-edit="${i}" role="button" tabindex="0" aria-label="Modifier ${J[i]}">
-   <div class="name">${J[i]}<span>${d.getDate()} ${M[d.getMonth()]}</span></div>${body}<div class="h">${m?dur(m):''} ✎</div></div>${iso(d)===td?dayGauge(s):''}${ed}</div>`;
+  return `<div class="day${isT?' today':''}${s.length||editing===i?'':' off'}" style="animation-delay:${i*40}ms"><div class="top" data-edit="${i}" role="button" tabindex="0" aria-label="Modifier ${J[i]}">
+   <div class="name">${J[i]}<span>${d.getDate()} ${M[d.getMonth()]}</span></div>${body}<div class="h">${m?dur(m):''} ✎</div></div>${ga}${ed}</div>`;
  }).join('');
-}
-
-function status(){
- const now=new Date(),nm=now.getHours()*60+now.getMinutes();let f=null;
- for(let o=0;o<21&&!f;o++){
-  const d=addD(new Date(now.getFullYear(),now.getMonth(),now.getDate()),o),s=week(iso(monday(d)))[(d.getDay()+6)%7]||[];
-  for(const[a,b]of s){
-   if(o===0&&nm>=mins(a)&&nm<mins(b)){f={live:1,b,left:mins(b)-nm,len:mins(b)-mins(a)};break}
-   if(o>0||mins(a)>nm){f={d,a,b,o,wait:o*1440+mins(a)-nm};break}
-  }
- }
- // Heures faites cette semaine (la vraie semaine en cours)
- const mon=monday(now),ww=week(iso(mon)),di=(now.getDay()+6)%7;let done=0,wall=0;
- ww.forEach((s,i)=>s.forEach(([a,b])=>{const d=mins(b)-mins(a);wall+=d;if(i<di)done+=d;else if(i===di)done+=Math.max(0,Math.min(nm,mins(b))-mins(a))}));
- const wp=wall?Math.round(done/wall*100):0;
- const wbar=`<div class="wbar">Semaine : ${dur(done)} faites sur ${dur(wall)}<div><i style="width:${wp}%"></i></div></div>`;
- const el=$('now');
- if(!f){el.innerHTML='<b>Aucun service prévu</b>'+wbar;return}
- if(f.live){
-  const len=f.len,p=Math.round((len-f.left)/len*100);
-  el.innerHTML=`<small>Service en cours</small><b>Jusqu'à ${hf(f.b)}</b><small>encore ${dur(f.left)}</small>${wbar}`;return}
- const when=f.o===0?"Aujourd'hui":f.o===1?'Demain':J[(f.d.getDay()+6)%7]+' '+f.d.getDate()+' '+M[f.d.getMonth()];
- const w=f.wait,wt=w>=1440?Math.floor(w/1440)+' j '+dur(w%1440):dur(w);
- el.innerHTML=`<small>Prochain service</small><b>${when}, ${hf(f.a)} – ${hf(f.b)}</b><small>dans ${wt}</small>${wbar}`;
+ requestAnimationFrame(()=>requestAnimationFrame(tick));
 }
 
 const read=()=>{const o=[];let j=0;while($('a'+j)){o.push([$('a'+j).value,$('b'+j).value]);j++}return o};
@@ -205,7 +199,7 @@ $('days').addEventListener('click',e=>{
 let ft;const flash=t=>{$('msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('msg').textContent='',2500)};
 const go=n=>{cur=addD(cur,n);editing=null;render()};
 $('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
-$('today').onclick=()=>{cur=monday(new Date());editing=null;render()};
+$('todayBtn').onclick=()=>{cur=monday(new Date());editing=null;render()};
 $('copy').onclick=async()=>{
  const w=week(iso(cur));
  const txt=$('wk').textContent+' ('+$('dates').textContent+')\n'+w.map((s,i)=>J[i]+' : '+(s.length?s.map(([a,b])=>hf(a)+'-'+hf(b)).join(', '):'repos')).join('\n')+'\nTotal : '+dur(w.reduce((a,s)=>a+dayMin(s),0));
@@ -217,13 +211,15 @@ $('reset').onclick=()=>{
  data=JSON.parse(JSON.stringify(ORIG));save();armed=false;$('reset').textContent='Réinitialiser';editing=null;render();flash('Planning d’origine rétabli');
 };
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-7);if(e.key==='ArrowRight')go(7)});
-render();setInterval(()=>{if(editing===null)render()},30000);
+let lastDay=iso(new Date());
+render();
+setInterval(()=>{const d=iso(new Date());if(d!==lastDay&&editing===null){lastDay=d;render()}else tick()},1000);
 (async()=>{
  sync('Connexion…');
- const tm=setTimeout(()=>{if(!ref)sync('Sauvegardé sur cet appareil seulement')},10000);
+ const tm=setTimeout(()=>{if(!ref)sync('Sauvegardé sur cet appareil')},10000);
  try{
   const db=await claude.use('db'),u=await claude.use('user');
-  if(!db||!u){clearTimeout(tm);sync('Sauvegardé sur cet appareil seulement');return}
+  if(!db||!u){clearTimeout(tm);sync('Sauvegardé sur cet appareil');return}
   const id=await u.id();
   const r=db.doc('data/users/'+id+'/planning');
   const snap=await r.get();
@@ -232,7 +228,7 @@ render();setInterval(()=>{if(editing===null)render()},30000);
   let remote=null;try{remote=v&&v.json?JSON.parse(v.json):null}catch(e){}
   if(remote&&Array.isArray(remote.tpl)&&typeof remote.over==='object'){data=remote;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}if(editing===null)render();sync('✓ Sauvegardé sur votre compte')}
   else push();
- }catch(e){clearTimeout(tm);sync('Sauvegardé sur cet appareil seulement')}
+ }catch(e){clearTimeout(tm);sync('Sauvegardé sur cet appareil')}
 })();
 }
 </script>
