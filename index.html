@@ -39,9 +39,12 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system
 .st .cd{font-size:30px;font-weight:800;letter-spacing:-.03em;line-height:1.05;font-variant-numeric:tabular-nums}
 .st .r{text-align:right}
 .pill{display:inline-block;background:var(--tint);color:var(--acc);font-weight:800;font-size:15px;border-radius:99px;padding:4px 11px;font-variant-numeric:tabular-nums;margin-bottom:4px}
-.gs{margin-top:8px}
-.gl{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-weight:600}.gl small{color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap}
-.gs.done .gl small{color:#22b573}.gs.live .gl span{color:var(--acc)}
+.gs{flex:1 1 0;min-width:0}
+.gs>small{display:block;margin-top:6px;font-size:12px;color:var(--mute);font-weight:600;font-variant-numeric:tabular-nums;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.gs.done>small{color:#22b573}
+.gl{display:flex;justify-content:space-between;gap:6px;font-size:13px;font-weight:700}.gl b{color:var(--mute);font-variant-numeric:tabular-nums}
+.gs.live .gl b{color:var(--acc)}
+.gs.live .gl span{color:var(--acc)}
 .bar{position:relative;height:12px;margin-top:5px;background:var(--tint);border-radius:99px}
 .bar em{position:absolute;top:50%;left:0;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:#fff;border:4px solid var(--acc);box-shadow:0 2px 8px rgba(123,97,255,.4);transition:left 1s linear;display:none}
 .gs.live .bar em{display:block}
@@ -60,7 +63,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system
 .day:active{transform:scale(.98)}
 .day.off{min-height:34px;flex:0 0 auto;box-shadow:none;background:color-mix(in srgb,var(--card) 65%,transparent)}
 .day.today{background:var(--card);max-height:none;flex:0 0 auto;padding:10px 14px 12px;box-shadow:0 10px 28px rgba(123,97,255,.22);outline:2px solid color-mix(in srgb,var(--acc) 35%,transparent);outline-offset:-2px}
-.g{grid-column:1/-1;margin-top:6px}
+.g{grid-column:1/-1;margin-top:10px;display:flex;gap:14px}
 .nm{font-weight:700;line-height:1.1}.nm span{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .day.off .nm{font-weight:600;color:var(--mute)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:5px;vertical-align:middle}
@@ -94,7 +97,7 @@ input[type=time]{flex:1;font-family:inherit;font-weight:600;font-size:17px;min-h
 .toast{position:fixed;left:50%;bottom:calc(86px + env(safe-area-inset-bottom));transform:translate(-50%,10px);background:var(--ink);color:var(--bg);font-weight:600;font-size:14px;padding:8px 16px;border-radius:99px;opacity:0;transition:.25s;pointer-events:none;z-index:7}
 .toast.on{opacity:1;transform:translate(-50%,0)}
 @media(prefers-reduced-motion:reduce){.bar i::after{animation:none}.sheet,.scrim,.bar i{transition:none}}
-@media(max-height:640px){.st .cd{font-size:24px}.gs{margin-top:5px}.bar{height:10px}.day.today{padding:7px 12px 9px}.app{gap:8px}.st small{font-size:12px}.big{font-size:44px}.day{min-height:38px}.day.off{min-height:30px}.now{padding:12px 16px 14px}}
+@media(max-height:640px){.st .cd{font-size:24px}.bar{height:10px}.day.today{padding:7px 12px 9px}.app{gap:8px}.st small{font-size:12px}.big{font-size:44px}.day{min-height:38px}.day.off{min-height:30px}.now{padding:12px 16px 14px}}
 </style>
 </head>
 <body>
@@ -177,27 +180,11 @@ function tick(){
  const n=new Date(),ns=n.getHours()*3600+n.getMinutes()*60+n.getSeconds();
  $('clock').textContent=pad(n.getHours())+':'+pad(n.getMinutes());
  $('bigd').textContent=n.getDate();$('wd').textContent=J[(n.getDay()+6)%7];$('mo').textContent=ML[n.getMonth()]+' '+n.getFullYear();
- if(!$('cd'))return;
- const s=dayOf(n),tot=dayMin(s)*60,sec=t=>mins(t)*60;
- let lab,big,sub,p=0,hrs='',pct,idle=true;
- if(!tot){
-  const nx=nextStart(n);
-  lab='Jour de repos';big=nx?cd(nx.wait):'—';sub=nx?`avant le service de ${when(nx)} ${hf(nx.a)}`:'aucun service prévu';pct='Repos';
- }else{
-  // Jauge : du premier début à la dernière fin de la journée, compte à rebours vers l'heure de fin
-  const first=sec(s[0][0]),last=Math.max(...s.map(([,y])=>sec(y))),span=last-first;
-  p=Math.min(1,Math.max(0,(ns-first)/span));
-  const live=s.find(([x,y])=>ns>=sec(x)&&ns<sec(y)),nx=s.find(([x])=>sec(x)>ns);
-  const lastT=s.reduce((m,[,y])=>sec(y)>sec(m)?y:m,s[0][1]);
-  if(ns<first){lab=`Début à ${hf(s[0][0])}`;big=cd(first-ns);sub=`avant le début · fin à ${hf(lastT)}`}
-  else if(ns>=last){const nn=nextStart(n);lab='Journée terminée, bravo !';big=dur(tot/60);sub=nn?`prochain service : ${when(nn)} ${hf(nn.a)}`:'travaillées aujourd\u2019hui'}
-  else{lab=`Fin de journée à ${hf(lastT)}`;big=cd(last-ns);sub=live?'restantes':`restantes · pause jusqu'à ${hf(nx[0])}`;idle=false}
-  pct=Math.floor(p*100)+' %';hrs='';
- }
- $('lab').textContent=lab;$('cd').textContent=big;$('sub').textContent=sub;$('hrs').textContent=hrs;$('pct').textContent=pct;
+ if(!$('gf0'))return;
+ const s=dayOf(n),sec=t=>mins(t)*60;
  s.forEach(([x,y],j)=>{const f=$('gf'+j);if(!f)return;const A=sec(x),B=sec(y),q=Math.min(1,Math.max(0,(ns-A)/(B-A))),st=ns>=B?'done':ns>=A?'live':'todo';
   f.style.width=q*100+'%';$('gc'+j).style.left=q*100+'%';const g=$('gb'+j);g.setAttribute('aria-valuenow',Math.floor(q*100));g.classList.toggle('idle',st!=='live');
-  g.parentNode.className='gs '+st;$('gt'+j).textContent=st==='done'?'✓ terminé':st==='live'?`${Math.floor(q*100)} % · encore ${cd(B-ns)}`:`dans ${cd(A-ns)}`});
+  g.parentNode.className='gs '+st;$('gp'+j).textContent=Math.floor(q*100)+' %';$('gt'+j).textContent=st==='done'?'✓ terminé':st==='live'?`encore ${cd(B-ns)}`:`dans ${cd(A-ns)}`});
 }
 
 function render(){
@@ -210,7 +197,7 @@ function render(){
   return `<button class="day${s.length?'':' off'}${iso(d)===td?' today':''}" data-i="${i}" aria-label="Modifier ${J[i]} ${d.getDate()}">
    <div class="nm">${J[i].slice(0,3)}.${iso(d)===td?'<i class="dot"></i>':''}<span>${d.getDate()} ${M[d.getMonth()]}</span></div>
    <div class="sl">${s.length?s.map(([a,b])=>`<span>${hf(a)} – ${hf(b)}</span>`).join(''):'<span class="rep">Repos</span>'}</div>
-   <div class="hh">${m?dur(m):''}</div>${iso(d)===td?`<div class="g"><div class="st"><div><small class="lab" id="lab"></small><div class="cd" id="cd"></div><small id="sub"></small></div><div class="r"><span class="pill" id="pct"></span><small id="hrs"></small></div></div>${s.map(([a,b],j)=>`<div class="gs"><div class="gl"><span>${per(a)} · ${hf(a)} – ${hf(b)}</span><small id="gt${j}"></small></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${per(a)}" id="gb${j}"><i id="gf${j}"></i><em id="gc${j}"></em></div></div>`).join('')}</div>`:''}</button>`;
+   <div class="hh">${m?dur(m):''}</div>${iso(d)===td&&s.length?`<div class="g">${s.map(([a,b],j)=>`<div class="gs" style="flex-grow:${mins(b)-mins(a)}"><div class="gl"><span>${per(a)}</span><b id="gp${j}"></b></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${per(a)} ${hf(a)} à ${hf(b)}" id="gb${j}"><i id="gf${j}"></i><em id="gc${j}"></em></div><small id="gt${j}"></small></div>`).join('')}</div>`:''}</button>`;
  }).join('');
  $('tToday').classList.toggle('on',iso(cur)===iso(monday(new Date())));
  tick();
