@@ -177,13 +177,15 @@ function tick(){
   const nx=nextStart(n);
   lab='Jour de repos';big=nx?cd(nx.wait):'—';sub=nx?`avant le service de ${when(nx)} ${hf(nx.a)}`:'aucun service prévu';pct='Repos';
  }else{
-  const done=s.reduce((a,[x,y])=>a+Math.min(Math.max(0,ns-sec(x)),sec(y)-sec(x)),0);p=Math.min(1,done/tot);
+  // Jauge : du premier début à la dernière fin de la journée, compte à rebours vers l'heure de fin
+  const first=sec(s[0][0]),last=Math.max(...s.map(([,y])=>sec(y))),span=last-first;
+  p=Math.min(1,Math.max(0,(ns-first)/span));
   const live=s.find(([x,y])=>ns>=sec(x)&&ns<sec(y)),nx=s.find(([x])=>sec(x)>ns);
-  if(live){lab=`En service jusqu'à ${hf(live[1])}`;big=cd(sec(live[1])-ns);sub='restantes';idle=false}
-  else if(done===0){lab=`Début à ${hf(nx[0])}`;big=cd(sec(nx[0])-ns);sub='avant le début'}
-  else if(done>=tot){const nn=nextStart(n);lab='Journée terminée, bravo !';big=dur(tot/60);sub=nn?`prochain service : ${when(nn)} ${hf(nn.a)}`:'travaillées aujourd’hui'}
-  else{lab=`Pause · reprise à ${hf(nx[0])}`;big=cd(sec(nx[0])-ns);sub='de pause'}
-  pct=Math.floor(p*100)+' %';hrs=`${dur(done/60)} / ${dur(tot/60)}`;
+  const lastT=s.reduce((m,[,y])=>sec(y)>sec(m)?y:m,s[0][1]);
+  if(ns<first){lab=`Début à ${hf(s[0][0])}`;big=cd(first-ns);sub=`avant le début · fin à ${hf(lastT)}`}
+  else if(ns>=last){const nn=nextStart(n);lab='Journée terminée, bravo !';big=dur(tot/60);sub=nn?`prochain service : ${when(nn)} ${hf(nn.a)}`:'travaillées aujourd\u2019hui'}
+  else{lab=`Fin de journée à ${hf(lastT)}`;big=cd(last-ns);sub=live?`restantes · en service jusqu'à ${hf(live[1])}`:`restantes · pause, reprise à ${hf(nx[0])}`;idle=false}
+  pct=Math.floor(p*100)+' %';hrs=`${hf(s[0][0])} → ${hf(lastT)}`;
  }
  $('lab').textContent=lab;$('cd').textContent=big;$('sub').textContent=sub;$('hrs').textContent=hrs;$('pct').textContent=pct;
  $('fill').style.width=p*100+'%';$('bar').classList.toggle('idle',idle);$('bar').classList.toggle('hide',!tot);$('bar').setAttribute('aria-valuenow',Math.floor(p*100));
