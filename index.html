@@ -28,7 +28,12 @@ h1{font-size:20px;font-weight:700;margin:0}
 .wbar{margin-top:14px;font-size:14px}
 .wbar div{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:6px;overflow:hidden}
 .wbar i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .8s ease}
-.dg{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.dg{margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.dt{display:flex;justify-content:space-between;align-items:flex-end;gap:10px}
+.pc{font-weight:700;font-size:16px;color:var(--acc);font-variant-numeric:tabular-nums}
+.dbar{height:10px;background:var(--soft);border-radius:5px;margin-top:6px;overflow:hidden}
+.dbar i{display:block;height:100%;background:var(--acc);border-radius:5px;transition:width .8s ease}
+@media(prefers-reduced-motion:reduce){.dbar i{transition:none}}
 .dg .ring{width:46px;height:46px}.dg .ring .bg{stroke:var(--soft)}.dg .ring .fg{stroke:var(--acc)}.dg .ring span{font-size:12px;color:var(--ink)}
 .dg b{display:block;font-size:14px}.dg small{color:var(--mute);font-size:12px}
 @media(prefers-reduced-motion:reduce){.ring .fg,.wbar i{transition:none}}
@@ -128,7 +133,7 @@ function dayGauge(s){
  else if(done===0)t=`<b>Début à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(tot)} prévues</small>`;
  else if(done>=tot)t=`<b>Journée terminée ✓</b><small>${dur(tot)} faites</small>`;
  else t=`<b>Pause · reprise à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(done)} faites sur ${dur(tot)}</small>`;
- return `<div class="dg">${ring(p,'Journée : '+p+' % faite')}<div>${t}</div></div>`;
+ return `<div class="dg"><div class="dt"><div>${t}</div><span class="pc">${p}%</span></div><div class="dbar" role="progressbar" aria-valuenow="${p}" aria-valuemin="0" aria-valuemax="100" aria-label="Journée faite"><i style="width:${p}%"></i></div></div>`;
 }
 let cur=monday(new Date()),editing=null,draft=null,all=false;
 
