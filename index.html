@@ -1,0 +1,235 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mon planning</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: simple, clair, rien de superflu
+   IDEA: un agenda de poche, une carte par jour
+   PICTURE: la liste des jours elle-même
+   COLOUR and TYPE: blanc, encre sombre, un seul accent bleu; Inter
+   LAYOUT: une colonne étroite, centrée */
+:root{color-scheme:light dark;--bg:light-dark(#f6f7f9,#0f1418);--card:light-dark(#fff,#182027);--ink:light-dark(#14181c,#eef1f3);--mute:light-dark(#7a848c,#8f9aa3);--acc:light-dark(#2563eb,#6ea0ff);--soft:light-dark(#eef3ff,#1c2a44);--line:light-dark(#e6e9ec,#26313a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.4 Inter,system-ui,sans-serif;overflow:hidden}
+.app{max-width:520px;margin:0 auto;padding:10px 12px;height:100dvh;display:flex;flex-direction:column;gap:6px}
+h1{font-size:20px;font-weight:700;margin:0}
+.now{background:var(--acc);color:#fff;border-radius:14px;padding:16px 18px;margin-bottom:20px}
+.now small{display:block;opacity:.85;font-size:14px}.now b{font-size:18px}
+.now .in{display:flex;align-items:center;gap:16px}
+.ring{flex:none;width:84px;height:84px;position:relative}
+.ring svg{width:100%;height:100%;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:9}
+.ring .bg{stroke:rgba(255,255,255,.25)}.ring .fg{stroke:#fff;stroke-linecap:round;transition:stroke-dashoffset .8s ease}
+.ring span{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;font-size:18px}
+.wbar{margin-top:14px;font-size:14px}
+.wbar div{height:8px;background:rgba(255,255,255,.25);border-radius:4px;margin-top:6px;overflow:hidden}
+.wbar i{display:block;height:100%;background:#fff;border-radius:4px;transition:width .8s ease}
+.dg{display:flex;align-items:center;gap:10px;margin-top:6px;padding-top:6px;border-top:1px solid var(--line)}
+.dg .ring{width:46px;height:46px}.dg .ring .bg{stroke:var(--soft)}.dg .ring .fg{stroke:var(--acc)}.dg .ring span{font-size:12px;color:var(--ink)}
+.dg b{display:block;font-size:14px}.dg small{color:var(--mute);font-size:12px}
+@media(prefers-reduced-motion:reduce){.ring .fg,.wbar i{transition:none}}
+.nav{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.nav div{text-align:center;flex:1}.nav strong{display:block;font-size:15px}.nav span{font-size:13px;color:var(--mute)}
+button{font:500 15px Inter,sans-serif;border:0;background:var(--card);color:var(--ink);border-radius:10px;min-height:44px;min-width:44px;padding:0 14px;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.nav button{font-size:20px;border:1px solid var(--line);min-height:40px;min-width:40px}
+.total{text-align:center;color:var(--mute);font-size:13px;margin:0}.total b{color:var(--ink)}
+#days{flex:1;display:flex;flex-direction:column;gap:5px;overflow-y:auto}
+.day{background:var(--card);border-radius:10px;padding:6px 10px;border:2px solid transparent;flex:1 0 auto;display:flex;flex-direction:column;justify-content:center}
+.day.today{border-color:var(--acc)}
+.day.off{flex:0 0 auto;padding:2px 10px}
+.day.off .top{min-height:26px;grid-template-columns:auto minmax(0,1fr) auto}.day.off .name{white-space:nowrap}.day.off .name{font-size:14px}.day.off .name span{display:inline;margin-left:5px}
+.day.off .free{font-size:13px}
+.top{display:grid;grid-template-columns:78px minmax(0,1fr) auto;align-items:center;gap:8px;cursor:pointer;min-height:34px}
+.name{font-weight:600;line-height:1.15}.name span{display:block;color:var(--mute);font-weight:400;font-size:12px}
+.h{font-size:13px;color:var(--mute);white-space:nowrap}
+.slots{display:flex;flex-wrap:wrap;gap:4px}
+.slot{background:var(--soft);color:var(--acc);font-weight:600;font-size:14px;border-radius:6px;padding:2px 7px;white-space:nowrap;font-variant-numeric:tabular-nums}
+.free{color:var(--mute);font-size:14px}
+.ed{margin-top:8px;border-top:1px solid var(--line);padding-top:8px;display:grid;gap:6px}
+.row{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+input[type=time]{font:16px Inter,sans-serif;min-height:44px;padding:0 8px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.ed button{background:var(--bg);border:1px solid var(--line)}
+.ed .ok{background:var(--acc);color:#fff;border-color:var(--acc)}
+.x{color:var(--mute)}
+label{font-size:14px;color:var(--mute);display:flex;gap:8px;align-items:center}
+.err{color:#dc2626;font-size:14px}
+.foot{display:flex;gap:6px;justify-content:center}
+.foot button{border:1px solid var(--line);font-size:13px;min-height:36px;padding:0 10px}
+.sync{text-align:center;color:var(--mute);font-size:12px;margin:0}
+.hint{text-align:center;color:var(--mute);font-size:13px;margin:-8px 0 14px}
+.msg{text-align:center;color:var(--acc);font-size:12px;margin:0}
+</style>
+</head>
+<body>
+<div class="app">
+  <h1>Mon planning</h1>
+  <div class="nav">
+    <button id="prev" aria-label="Semaine précédente">‹</button>
+    <div><strong id="wk"></strong><span id="dates"></span></div>
+    <button id="next" aria-label="Semaine suivante">›</button>
+  </div>
+  <p class="total" id="total"></p>
+  <div id="days"></div>
+  <div class="foot">
+    <button id="today">Aujourd'hui</button>
+    <button id="copy">Copier</button>
+    <button id="reset">Réinitialiser</button>
+  </div>
+  <p class="sync"><span class="msg" id="msg" aria-live="polite"></span> <span id="sync"></span></p>
+</div>
+<script>
+{
+const J=['Lundi','Mardi','Mercredi','Jeudi','Vendredi','Samedi','Dimanche'];
+const M=['janv.','févr.','mars','avr.','mai','juin','juil.','août','sept.','oct.','nov.','déc.'];
+const ANCHOR=new Date(2026,10,30);
+const ORIG={tpl:[
+ [[['09:30','14:30'],['16:45','19:45']],[['09:30','14:30'],['16:45','20:45']],[['11:45','15:00'],['15:30','19:45']],[['09:30','13:15'],['14:00','19:45']],[],[],[]],
+ [[['14:15','19:00']],[['14:15','19:45']],[['09:45','13:00'],['13:30','19:00']],[],[],[['09:45','12:45'],['13:15','18:45']],[['09:45','13:30'],['14:00','18:45']]]
+],over:{}};
+const KEY='planning-v2';
+let data;try{data=JSON.parse(localStorage.getItem(KEY))}catch(e){}
+if(!data||!Array.isArray(data.tpl)||typeof data.over!=='object')data=JSON.parse(JSON.stringify(ORIG));
+// Sauvegarde : dans le navigateur tout de suite, et dans votre compte Claude (tous vos appareils) quand c'est possible
+let ref=null,busy=false,again=false;
+const sync=t=>{const e=document.getElementById('sync');if(e)e.textContent=t};
+async function push(){
+ if(!ref)return;if(busy){again=true;return}
+ busy=true;sync('Sauvegarde…');
+ try{await ref.set({json:JSON.stringify(data),at:Date.now()});sync('✓ Sauvegardé sur votre compte')}
+ catch(e){sync('Sauvegardé sur cet appareil seulement')}
+ busy=false;if(again){again=false;push()}
+}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}push()};
+const $=id=>document.getElementById(id);
+const pad=n=>String(n).padStart(2,'0');
+const iso=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const monday=d=>{const x=new Date(d.getFullYear(),d.getMonth(),d.getDate());x.setDate(x.getDate()-((x.getDay()+6)%7));return x};
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const mins=t=>{const[h,m]=t.split(':').map(Number);return h*60+m};
+const hf=t=>{const[h,m]=t.split(':');return Number(h)+'h'+m};
+const dur=m=>Math.floor(m/60)+'h'+pad(m%60);
+const dayMin=s=>s.reduce((a,[x,y])=>a+Math.max(0,mins(y)-mins(x)),0);
+const parity=k=>{const[y,m,d]=k.split('-').map(Number);const n=Math.round((new Date(y,m-1,d)-ANCHOR)/6048e5);return((n%2)+2)%2};
+const week=k=>data.over[k]||data.tpl[parity(k)];
+const clone=w=>w.map(s=>s.map(x=>x.slice()));
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ring=(p,label)=>{const C=2*Math.PI*36;return `<div class="ring" role="img" aria-label="${label}"><svg viewBox="0 0 84 84"><circle class="bg" cx="42" cy="42" r="36"/><circle class="fg" cx="42" cy="42" r="36" stroke-dasharray="${C}" stroke-dashoffset="${C*(1-p/100)}"/></svg><span>${p}%</span></div>`};
+function dayGauge(s){
+ const n=new Date(),nm=n.getHours()*60+n.getMinutes(),tot=dayMin(s);if(!tot)return'';
+ const done=s.reduce((a,[x,y])=>a+Math.min(Math.max(0,nm-mins(x)),mins(y)-mins(x)),0),p=Math.round(done/tot*100);
+ const live=s.find(([x,y])=>nm>=mins(x)&&nm<mins(y)),next=s.find(([x])=>mins(x)>nm);
+ let t;
+ if(live)t=`<b>En service jusqu'à ${hf(live[1])}</b><small>encore ${dur(mins(live[1])-nm)} · ${dur(done)} faites sur ${dur(tot)}</small>`;
+ else if(done===0)t=`<b>Début à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(tot)} prévues</small>`;
+ else if(done>=tot)t=`<b>Journée terminée ✓</b><small>${dur(tot)} faites</small>`;
+ else t=`<b>Pause · reprise à ${hf(next[0])}</b><small>dans ${dur(mins(next[0])-nm)} · ${dur(done)} faites sur ${dur(tot)}</small>`;
+ return `<div class="dg">${ring(p,'Journée : '+p+' % faite')}<div>${t}</div></div>`;
+}
+let cur=monday(new Date()),editing=null,draft=null,all=false;
+
+function render(){
+ const k=iso(cur),w=week(k),end=addD(cur,6),td=iso(new Date());
+ $('wk').textContent='Semaine '+(parity(k)?'B':'A')+(data.over[k]?' · modifiée':'');
+ $('dates').textContent=`${cur.getDate()} ${M[cur.getMonth()]} – ${end.getDate()} ${M[end.getMonth()]}`;
+ $('total').innerHTML=`Total : <b>${dur(w.reduce((a,s)=>a+dayMin(s),0))}</b> · ${w.filter(s=>s.length).length} jours travaillés`;
+ $('days').innerHTML=w.map((s,i)=>{
+  const d=addD(cur,i),m=dayMin(s);
+  const body=s.length?`<div class="slots">${s.map(([a,b])=>`<span class="slot">${hf(a)} – ${hf(b)}</span>`).join('')}</div>`:`<div class="free">Repos</div>`;
+  const ed=editing!==i?'':`<div class="ed">
+   ${draft.map(([a,b],j)=>`<div class="row"><input type="time" id="a${j}" value="${esc(a)}" aria-label="Début"> → <input type="time" id="b${j}" value="${esc(b)}" aria-label="Fin"><button class="x" data-del="${j}" aria-label="Supprimer">✕</button></div>`).join('')}
+   <div class="row"><button data-add>+ Créneau</button><button data-free>Repos</button></div>
+   <label><input type="checkbox" id="all" ${all?'checked':''}> Toutes les semaines ${parity(k)?'B':'A'}</label>
+   <div class="row"><button class="ok" data-ok>Enregistrer</button><button data-cancel>Annuler</button><span class="err" id="err"></span></div></div>`;
+  return `<div class="day${iso(d)===td?' today':''}${s.length||editing===i?'':' off'}"><div class="top" data-edit="${i}" role="button" tabindex="0" aria-label="Modifier ${J[i]}">
+   <div class="name">${J[i]}<span>${d.getDate()} ${M[d.getMonth()]}</span></div>${body}<div class="h">${m?dur(m):''} ✎</div></div>${iso(d)===td?dayGauge(s):''}${ed}</div>`;
+ }).join('');
+}
+
+function status(){
+ const now=new Date(),nm=now.getHours()*60+now.getMinutes();let f=null;
+ for(let o=0;o<21&&!f;o++){
+  const d=addD(new Date(now.getFullYear(),now.getMonth(),now.getDate()),o),s=week(iso(monday(d)))[(d.getDay()+6)%7]||[];
+  for(const[a,b]of s){
+   if(o===0&&nm>=mins(a)&&nm<mins(b)){f={live:1,b,left:mins(b)-nm,len:mins(b)-mins(a)};break}
+   if(o>0||mins(a)>nm){f={d,a,b,o,wait:o*1440+mins(a)-nm};break}
+  }
+ }
+ // Heures faites cette semaine (la vraie semaine en cours)
+ const mon=monday(now),ww=week(iso(mon)),di=(now.getDay()+6)%7;let done=0,wall=0;
+ ww.forEach((s,i)=>s.forEach(([a,b])=>{const d=mins(b)-mins(a);wall+=d;if(i<di)done+=d;else if(i===di)done+=Math.max(0,Math.min(nm,mins(b))-mins(a))}));
+ const wp=wall?Math.round(done/wall*100):0;
+ const wbar=`<div class="wbar">Semaine : ${dur(done)} faites sur ${dur(wall)}<div><i style="width:${wp}%"></i></div></div>`;
+ const el=$('now');
+ if(!f){el.innerHTML='<b>Aucun service prévu</b>'+wbar;return}
+ if(f.live){
+  const len=f.len,p=Math.round((len-f.left)/len*100);
+  el.innerHTML=`<small>Service en cours</small><b>Jusqu'à ${hf(f.b)}</b><small>encore ${dur(f.left)}</small>${wbar}`;return}
+ const when=f.o===0?"Aujourd'hui":f.o===1?'Demain':J[(f.d.getDay()+6)%7]+' '+f.d.getDate()+' '+M[f.d.getMonth()];
+ const w=f.wait,wt=w>=1440?Math.floor(w/1440)+' j '+dur(w%1440):dur(w);
+ el.innerHTML=`<small>Prochain service</small><b>${when}, ${hf(f.a)} – ${hf(f.b)}</b><small>dans ${wt}</small>${wbar}`;
+}
+
+const read=()=>{const o=[];let j=0;while($('a'+j)){o.push([$('a'+j).value,$('b'+j).value]);j++}return o};
+function open(i){if(editing===i){editing=null}else{editing=i;draft=clone([week(iso(cur))[i]])[0];all=false}render()}
+$('days').addEventListener('keydown',e=>{const t=e.target.closest('[data-edit]');if(t&&(e.key==='Enter'||e.key===' ')){e.preventDefault();open(+t.dataset.edit)}});
+$('days').addEventListener('click',e=>{
+ const top=e.target.closest('[data-edit]');if(top){open(+top.dataset.edit);return}
+ const t=e.target.closest('button');if(!t)return;
+ const k=iso(cur),s=read();if($('all'))all=$('all').checked;
+ const commit=v=>{
+  if(all){data.tpl[parity(k)][editing]=v;if(data.over[k])data.over[k][editing]=v}
+  else{if(!data.over[k])data.over[k]=clone(week(k));data.over[k][editing]=v}
+  save();editing=null;render();flash('Enregistré');
+ };
+ if('add' in t.dataset){const l=s[s.length-1];s.push(l?[l[1],l[1]]:['09:00','17:00']);draft=s;render()}
+ else if('del' in t.dataset){s.splice(+t.dataset.del,1);draft=s;render()}
+ else if('free' in t.dataset)commit([]);
+ else if('cancel' in t.dataset){editing=null;render()}
+ else if('ok' in t.dataset){
+  if(s.some(([a,b])=>!a||!b||mins(b)<=mins(a))){$('err').textContent='Fin avant début';return}
+  s.sort((x,y)=>mins(x[0])-mins(y[0]));
+  for(let i=1;i<s.length;i++)if(mins(s[i][0])<mins(s[i-1][1])){$('err').textContent='Créneaux qui se chevauchent';return}
+  commit(s);
+ }
+});
+let ft;const flash=t=>{$('msg').textContent=t;clearTimeout(ft);ft=setTimeout(()=>$('msg').textContent='',2500)};
+const go=n=>{cur=addD(cur,n);editing=null;render()};
+$('prev').onclick=()=>go(-7);$('next').onclick=()=>go(7);
+$('today').onclick=()=>{cur=monday(new Date());editing=null;render()};
+$('copy').onclick=async()=>{
+ const w=week(iso(cur));
+ const txt=$('wk').textContent+' ('+$('dates').textContent+')\n'+w.map((s,i)=>J[i]+' : '+(s.length?s.map(([a,b])=>hf(a)+'-'+hf(b)).join(', '):'repos')).join('\n')+'\nTotal : '+dur(w.reduce((a,s)=>a+dayMin(s),0));
+ try{await navigator.clipboard.writeText(txt);flash('Copié !')}catch(e){flash('Copie impossible ici')}
+};
+let armed=false;
+$('reset').onclick=()=>{
+ if(!armed){armed=true;$('reset').textContent='Confirmer ?';setTimeout(()=>{armed=false;$('reset').textContent='Réinitialiser'},4000);return}
+ data=JSON.parse(JSON.stringify(ORIG));save();armed=false;$('reset').textContent='Réinitialiser';editing=null;render();flash('Planning d’origine rétabli');
+};
+document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-7);if(e.key==='ArrowRight')go(7)});
+render();setInterval(()=>{if(editing===null)render()},30000);
+(async()=>{
+ sync('Connexion…');
+ const tm=setTimeout(()=>{if(!ref)sync('Sauvegardé sur cet appareil seulement')},10000);
+ try{
+  const db=await claude.use('db'),u=await claude.use('user');
+  if(!db||!u){clearTimeout(tm);sync('Sauvegardé sur cet appareil seulement');return}
+  const id=await u.id();
+  const r=db.doc('data/users/'+id+'/planning');
+  const snap=await r.get();
+  const v=snap&&typeof snap.data==='function'?snap.data():snap;
+  ref=r;clearTimeout(tm);
+  let remote=null;try{remote=v&&v.json?JSON.parse(v.json):null}catch(e){}
+  if(remote&&Array.isArray(remote.tpl)&&typeof remote.over==='object'){data=remote;try{localStorage.setItem(KEY,JSON.stringify(data))}catch(e){}if(editing===null)render();sync('✓ Sauvegardé sur votre compte')}
+  else push();
+ }catch(e){clearTimeout(tm);sync('Sauvegardé sur cet appareil seulement')}
+})();
+}
+</script>
+</body>
+</html>
