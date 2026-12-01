@@ -2,7 +2,7 @@
 <html lang="fr">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
 <title>Mon planning</title>
 <link rel="icon" href="icon.svg" type="image/svg+xml">
 <link rel="icon" href="favicon-32.png" sizes="32x32" type="image/png">
@@ -25,7 +25,8 @@
 --shadow:light-dark(0 6px 18px rgba(92,72,160,.10),0 6px 18px rgba(0,0,0,.35))}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
+html,body{height:100%;touch-action:manipulation;-webkit-text-size-adjust:100%}
+*{-webkit-tap-highlight-color:transparent}
 body{margin:0;color:var(--ink);font:15px/1.35 Nunito,system-ui,sans-serif;overflow:hidden;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed}
 .app{max-width:520px;margin:0 auto;padding:12px 12px 8px;height:100dvh;display:flex;flex-direction:column;gap:8px}
 .hello{display:flex;justify-content:space-between;align-items:flex-end;gap:8px}
@@ -218,6 +219,8 @@ $('reset').onclick=()=>{
  data=JSON.parse(JSON.stringify(ORIG));save();armed=false;$('reset').textContent='Réinitialiser';editing=null;render();flash('Planning d’origine rétabli');
 };
 document.addEventListener('keydown',e=>{if(e.target.tagName==='INPUT')return;if(e.key==='ArrowLeft')go(-7);if(e.key==='ArrowRight')go(7)});
+let lastTouch=0;document.addEventListener('touchend',e=>{const n=Date.now();if(n-lastTouch<350&&!e.target.closest('input,label')){e.preventDefault();const t=e.target.closest('button,[data-edit]');if(t)t.click()}lastTouch=n},{passive:false});
+document.addEventListener('gesturestart',e=>e.preventDefault());
 let lastDay=iso(new Date());
 render();
 setInterval(()=>{const d=iso(new Date());if(d!==lastDay&&editing===null){lastDay=d;render()}else tick()},1000);
