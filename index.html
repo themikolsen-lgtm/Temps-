@@ -71,8 +71,9 @@ body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.35 -apple-system
 .nm{font-weight:700;line-height:1.1}.nm span{display:block;font-size:12px;color:var(--mute);font-weight:500}
 .day.off .nm{font-weight:600;color:var(--mute)}
 .dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--acc);margin-left:5px;vertical-align:middle}
-.sl{font-size:14px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;flex-wrap:wrap;gap:0 10px}
-.sl span{white-space:nowrap}.sl .rep{color:var(--mute);font-weight:500}
+.sl{font-size:14.5px;font-weight:600;font-variant-numeric:tabular-nums;display:flex;gap:0 14px}
+.sl span{white-space:nowrap}
+.sl .sp{flex:1 1 0;min-width:0}.sp small{display:block;font-size:11px;font-weight:700;color:var(--mute);line-height:1.2}.sl .rep{color:var(--mute);font-weight:500}
 .hh{font-size:13px;color:var(--mute);font-weight:600;white-space:nowrap}
 button:focus-visible,input:focus-visible,.day:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 .tabbar{position:fixed;left:50%;bottom:calc(12px + env(safe-area-inset-bottom));transform:translateX(-50%);width:min(380px,calc(100% - 28px));height:62px;border-radius:31px;background:var(--glass);-webkit-backdrop-filter:blur(22px) saturate(1.7);backdrop-filter:blur(22px) saturate(1.7);box-shadow:0 10px 30px rgba(60,40,140,.18),inset 0 0 0 1px rgba(255,255,255,.35);display:flex;padding:6px;z-index:5}
@@ -201,8 +202,8 @@ function render(){
   const d=addD(cur,i),m=dayMin(s);
   return `<button class="day${s.length?'':' off'}${iso(d)===td?' today':''}" data-i="${i}" aria-label="Modifier ${J[i]} ${d.getDate()}">
    <div class="nm">${J[i].slice(0,3)}.${iso(d)===td?'<i class="dot"></i>':''}<span>${d.getDate()} ${M[d.getMonth()]}</span></div>
-   <div class="sl">${s.length?s.map(([a,b])=>`<span>${hf(a)} – ${hf(b)}</span>`).join(''):'<span class="rep">Repos</span>'}</div>
-   <div class="hh">${m?dur(m):''}</div>${iso(d)===td&&s.length?`<div class="g">${s.map(([a,b],j)=>`<div class="gs" style="flex-grow:${mins(b)-mins(a)}"><div class="gl"><span>${per(a)}<em class="gh">${hf(a)} → ${hf(b)}</em></span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${per(a)} ${hf(a)} à ${hf(b)}" id="gb${j}"><i id="gf${j}"></i></div><small id="gt${j}"></small></div>`).join('')}</div>`:''}</button>`;
+   <div class="sl">${!s.length?'<span class="rep">Repos</span>':iso(d)===td?'':s.map(([a,b])=>`<span class="sp"><small>${per(a)}</small>${hf(a)} → ${hf(b)}</span>`).join('')}</div>
+   <div class="hh">${iso(d)===td&&m?dur(m):''}</div>${iso(d)===td&&s.length?`<div class="g">${s.map(([a,b],j)=>`<div class="gs"><div class="gl"><span>${per(a)}<em class="gh">${hf(a)} → ${hf(b)}</em></span></div><div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="${per(a)} ${hf(a)} à ${hf(b)}" id="gb${j}"><i id="gf${j}"></i></div><small id="gt${j}"></small></div>`).join('')}</div>`:''}</button>`;
  }).join('');
  $('tToday').classList.toggle('on',iso(cur)===iso(monday(new Date())));
  tick();
